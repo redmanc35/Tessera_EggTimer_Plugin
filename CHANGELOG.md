@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+- The memory stated for the tile now counts the egg picture, so the memory bar in Layout shows a little fuller than before.
+- The README says which screens the plugin was tried on.
+
 ## 0.2.1
 - Egg sizes are described as UK/EU sizes, with their weights in the README.
 - Two Eggs tiles can use different timers without mixing them up.

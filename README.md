@@ -17,6 +17,11 @@ The egg on the tile matches your choices: its yolk goes from soft to hard, and i
 2. In Tessera, open Plugins, choose **Egg timer** and add it to the screen. The screen builds once.
 3. In Layout, place the **Eggs** tile and choose a timer helper as its entity, such as `timer.kitchen_custom_timer`.
 
+## Screens
+
+Tried on the Guition 4 inch (ESP32-S3) and the Guition 10 inch (ESP32-P4), at every tile size, in light and dark. Other
+screens should work too, but it has not been tried on one without PSRAM, such as the CYD.
+
 ## Times
 
 For a large egg, in minutes:
