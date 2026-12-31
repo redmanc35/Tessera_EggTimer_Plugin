@@ -2,6 +2,7 @@
 
 ## 0.2.2
 - The memory stated for the tile now counts the egg picture, so the memory bar in Layout shows a little fuller than before.
+- On the smallest screens, Cancel no longer covers the time the eggs are ready.
 - The README says which screens the plugin was tried on.
 
 ## 0.2.1
