@@ -1,0 +1,74 @@
+name: Report a problem
+description: Something in the egg timer doesn't work, looks wrong, or the times are off
+title: "[Problem]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. Please remove Wi-Fi details, API keys and passwords from anything you paste or attach.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - It won't install or build
+        - The timer doesn't start, stop or finish properly
+        - Something looks wrong on the screen
+        - The eggs came out over or under
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Say what you expected as well. A photo of the screen helps if something looks wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I make it happen?
+      placeholder: |
+        1. Open the Eggs tile
+        2. Choose ...
+        3. Tap Start
+  - type: input
+    id: eggs
+    attributes:
+      label: Egg choices
+      description: What you picked on the card. For wrong times, add how the eggs came out.
+      placeholder: Boiling water, room temp, L, jammy, 6:00. Yolk was too runny
+  - type: input
+    id: plugin_version
+    attributes:
+      label: Egg timer version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: tessera_version
+    attributes:
+      label: Tessera Screen Manager version
+      placeholder: 0.4.137
+    validations:
+      required: true
+  - type: input
+    id: screen
+    attributes:
+      label: Which screen do you have?
+      placeholder: Guition 4-inch
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+      placeholder: 2026.12.0
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: For install or build problems, paste the build log here. It is formatted for you.
+      render: text
