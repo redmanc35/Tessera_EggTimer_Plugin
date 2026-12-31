@@ -13,9 +13,41 @@ The egg on the tile matches your choices: its yolk goes from soft to hard, and i
 
 ## Set up
 
-1. Copy this folder to `/config/tessera-plugins/egg_timer/` in Home Assistant.
-2. In Tessera, open Plugins, choose **Egg timer** and add it to the screen. The screen builds once.
-3. In Layout, place the **Eggs** tile and choose a timer helper as its entity, such as `timer.kitchen_custom_timer`.
+1. In Home Assistant, go to Settings, Devices & services, Helpers and create a **Timer**, such as "Egg timer". The
+   plugin sets its length each time.
+2. In Tessera, open Plugins and choose **Add with a link**. Paste
+   `https://github.com/redmanc35/Tessera_EggTimer_Plugin` and add it to your screen. The screen builds once.
+3. In Layout, place the **Eggs** tile and choose your timer as its entity, such as `timer.egg_timer`.
+4. Add an automation to tell you when the eggs are ready (below).
+
+To change the plugin yourself, copy this folder to `/config/tessera-plugins/egg_timer/` instead. A local copy does not
+get updates.
+
+## Tell me when they are ready
+
+The tile and card show **Ready**, but the plugin makes no sound and sends no notification. For that, add an automation
+in Home Assistant. This one shows a flashing alert on every Tessera screen:
+
+```yaml
+alias: Eggs are ready
+triggers:
+  - trigger: event
+    event_type: timer.finished
+    event_data:
+      entity_id: timer.egg_timer
+actions:
+  - event: esp_screens_show_alert
+    event_data:
+      title: "Eggs are ready"
+      subtitle: "Cool them in cold water"
+      icon: egg
+      color: orange
+      timeout: 0
+      flash: true
+```
+
+Use your own timer's name. You can add other actions, such as a phone notification or a message on a speaker. It does
+not run when you cancel the timer. If you use the timer for other things too, it runs for those as well.
 
 ## Screens
 
