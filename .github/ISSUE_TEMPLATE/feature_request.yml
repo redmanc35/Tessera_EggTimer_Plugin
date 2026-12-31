@@ -1,0 +1,25 @@
+name: Suggest an idea
+description: Something you would like the egg timer to do, or do differently
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like?
+      placeholder: Times for quail eggs
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would it help you do?
+      description: Say how you use the egg timer now, and what is missing or awkward.
+    validations:
+      required: true
+  - type: input
+    id: screen
+    attributes:
+      label: Which screen do you have?
+      description: This helps with ideas about the layout.
+      placeholder: Guition 4-inch
