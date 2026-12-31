@@ -1,7 +1,15 @@
 # Egg timer
 
+![Egg timer, a Tessera plugin for Home Assistant screens](images/social-preview.png)
+
 Boiled eggs on a Tessera screen. Choose the water, where the eggs were kept, the UK size and the yolk, then tap Start.
 It starts a timer helper in Home Assistant, so automations that listen to that helper work as they are.
+
+## The tile
+
+The egg on the tile matches your choices: its yolk goes from soft to hard, and its size from S to XL.
+
+<img src="images/tile.png" alt="The Eggs tile showing 6:00 for a jammy large egg, and the egg drawn soft, jammy, firm and hard" width="484">
 
 ## Set up
 
