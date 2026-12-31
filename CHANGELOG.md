@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3
+- The time is larger on most tiles, and on a large tile it fills the room beside the egg.
+- While the eggs cook, the tile says when they are ready, such as "Ready at 17:41", where it fits.
+- Without a timer, or when it did not start, the tile says so in large words instead of showing a time.
+- On the card only Start is blue now, so it stands out from your choices. When the eggs are ready, the card shows your egg.
+
 ## 0.2.2
 - The memory stated for the tile now counts the egg picture, so the memory bar in Layout shows a little fuller than before.
 - On the smallest screens, Cancel no longer covers the time the eggs are ready.
