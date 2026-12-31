@@ -23,91 +23,141 @@ void EggTimer::setup() {
   add_tile("eggs", [this]() { return make_tile(this); });
   add_card("eggs", [this]() { return make_card(this); }, true);
   saved_ = global_preferences->make_preference<Kept>(fnv1_hash("egg_timer.kept.1"));
+  load(saved_, kept_);
+}
+
+bool EggTimer::load(ESPPreferenceObject &from, Kept &to) {
   Kept kept;
-  if (!saved_.load(&kept)) return;
+  if (!from.load(&kept)) return false;
   const uint8_t most[ROWS] = {2, 2, 4, 4};
   for (int i = 0; i < ROWS; ++i)
-    if (kept.choice.of[i] >= most[i]) return;
-  kept_ = kept;
+    if (kept.choice.of[i] >= most[i]) return false;
+  to = kept;
+  return true;
+}
+
+const EggTimer::Timer *EggTimer::find(const std::string &entity) const {
+  const auto at = timers_.find(entity);
+  return at == timers_.end() ? nullptr : &at->second;
+}
+EggTimer::Timer &EggTimer::timer(const std::string &entity) {
+  const auto [at, made] = timers_.try_emplace(entity);
+  Timer &t = at->second;
+  if (made) {
+    t.saved = global_preferences->make_preference<Kept>(fnv1_hash("egg_timer.timer.1." + entity));
+    load(t.saved, t.kept);
+  }
+  return t;
 }
 
 void EggTimer::on_interval(uint32_t now) {
-  if (asked_at_ && now - asked_at_ > ANSWER_MS) asked_at_ = 0, failed_ = true;
-  if (done_ && tessera::epoch() > ends_ + READY_S) seen();
   // A row of taps is one write of the flash.
-  if (dirty_ && now - changed_at_ > 2000) saved_.save(&kept_), dirty_ = false;
+  const bool save = now - changed_at_ > 2000;
+  for (auto &[entity, t] : timers_) {
+    // Signed: asked_at may be a millisecond ahead of now.
+    if (t.asked_at && int32_t(now - t.asked_at) > int32_t(ANSWER_MS)) {
+      seen(t);  // what starts it later is something else
+      t.asked_at = 0, t.failed = true;
+    }
+    if (t.done && tessera::epoch() > t.ends + READY_S) seen(t);
+    if (t.dirty && save) t.saved.save(&t.kept), t.dirty = false;
+  }
+  if (dirty_ && save) saved_.save(&kept_), dirty_ = false;
 }
 
-void EggTimer::read(JsonObjectConst data) {
+void EggTimer::read(const std::string &entity, JsonObjectConst data) {
   const char *state = data["state"] | "";
   if (!*state) return;
-  known_ = true;
-  gone_ = !strcmp(state, "unavailable") || !strcmp(state, "unknown");
-  if (gone_) return;
+  Timer &t = timer(entity);
+  t.gone = !strcmp(state, "unavailable") || !strcmp(state, "unknown");
+  const bool first = !t.known;
+  if (t.gone) return;
+  t.known = true;
   const JsonObjectConst a = data["attributes"];
-  const auto before = run_;
-  const bool was_ours = ours();  // before the helper's length is read again: once idle it is the default one
-  run_ = !strcmp(state, "active") ? ACTIVE : !strcmp(state, "paused") ? HELD : IDLE;
-  duration_ = seconds_in(a["duration"] | "");
-  remaining_ = seconds_in(a["remaining"] | "");
-  if (run_ == ACTIVE) {
-    ends_ = a["finishes_at"] | 0u;
-    done_ = failed_ = false;
-    asked_at_ = 0;
-  } else if (run_ == IDLE && before == ACTIVE) {
-    // Idle after its time was up is Ready; idle before that is a cancel.
+  const auto before = t.run;
+  const bool was_ours = t.ours();  // before the helper's length is read again: once idle it is the default one
+  t.run = !strcmp(state, "active") ? Timer::ACTIVE : !strcmp(state, "paused") ? Timer::HELD : Timer::IDLE;
+  t.duration = seconds_in(a["duration"] | "");
+  t.remaining = seconds_in(a["remaining"] | "");
+  if (t.run == Timer::ACTIVE) {
+    t.ends = a["finishes_at"] | 0u;
+    t.done = t.failed = false;
+    t.asked_at = 0;
+  } else if (t.run == Timer::IDLE && (first || before != Timer::IDLE)) {
+    // Idle after its time was up is Ready; idle before that, or from paused, is a cancel. Idle at the first word of it: it
+    // ended while the screen was off.
     const uint32_t now = tessera::epoch();
-    done_ = was_ours && ends_ && now + 3 >= ends_ && now < ends_ + READY_S;
-    if (!done_) seen();
+    t.done = before == Timer::ACTIVE && was_ours && t.ends && now + 3 >= t.ends && now < t.ends + READY_S;
+    if (!t.done) seen(t);
   }
 }
 
 Is EggTimer::is(const std::string &entity) const {
   if (entity.empty()) return Is::NO_TIMER;
-  if (gone_ || !known_) return Is::GONE;
-  if (run_ == ACTIVE) return Is::RUNS;
-  if (asked_at_) return Is::STARTING;
-  if (run_ == HELD) return Is::PAUSED;
-  return done_ ? Is::DONE : failed_ ? Is::FAILED : Is::REST;
+  const Timer *t = find(entity);
+  if (!t || t->gone || !t->known) return Is::GONE;
+  if (t->run == Timer::ACTIVE) return Is::RUNS;
+  if (t->asked_at) return Is::STARTING;
+  if (t->run == Timer::HELD) return Is::PAUSED;
+  return t->done ? Is::DONE : t->failed ? Is::FAILED : Is::REST;
 }
 
 int EggTimer::seconds() const {
   return seconds_of(kept_.choice, adjust_ && adjust_->has_state() ? static_cast<int>(adjust_->state) : 0);
 }
-int EggTimer::left() const {
-  if (run_ == HELD) return remaining_;
+int EggTimer::left(const std::string &entity) const {
+  const Timer *t = find(entity);
+  if (!t) return 0;
+  if (t->run == Timer::HELD) return t->remaining;
   const uint32_t now = tessera::epoch();
-  return now && ends_ > now ? static_cast<int>(ends_ - now) : 0;
+  return now && t->ends > now ? static_cast<int>(t->ends - now) : 0;
 }
-float EggTimer::share() const { return duration_ > 0 ? std::min(1.0f, float(left()) / duration_) : 0; }
+float EggTimer::share(const std::string &entity) const {
+  const Timer *t = find(entity);
+  return t && t->duration > 0 ? std::min(1.0f, float(left(entity)) / t->duration) : 0;
+}
+bool EggTimer::ours(const std::string &entity) const {
+  const Timer *t = find(entity);
+  return t && t->ours();
+}
+uint32_t EggTimer::ends(const std::string &entity) const {
+  const Timer *t = find(entity);
+  return t ? t->ends : 0;
+}
+int EggTimer::chosen(const std::string &entity, int row) const {
+  const Timer *t = find(entity);
+  return t && (t->run != Timer::IDLE || t->done) && t->ours() ? t->kept.choice.of[row] : chosen(row);
+}
 
-void EggTimer::choose(int row, int which) {
-  failed_ = false;
+void EggTimer::choose(const std::string &entity, int row, int which) {
+  timer(entity).failed = false;
   if (kept_.choice.of[row] == which) return;
   kept_.choice.of[row] = which;
   dirty_ = true, changed_at_ = millis();
 }
 
 void EggTimer::start(const std::string &entity) {
-  if (asked_at_ || run_ != IDLE) return;  // a second tap starts nothing twice
+  Timer &t = timer(entity);
+  if (t.asked_at || t.run != Timer::IDLE) return;  // a second tap starts nothing twice
   const int s = seconds();
   char text[16];
   snprintf(text, sizeof text, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
   JsonDocument fields;
   fields["duration"] = text;
-  done_ = false;
-  if (!tessera::action("timer.start", entity, fields.as<JsonVariantConst>())) return void(failed_ = true);
-  failed_ = false;
-  asked_at_ = millis() | 1;
-  kept_.ours = s;
-  dirty_ = true, changed_at_ = millis();
+  t.done = false;
+  if (!tessera::action("timer.start", entity, fields.as<JsonVariantConst>())) return void(t.failed = true);
+  t.failed = false;
+  t.asked_at = millis() | 1;
+  t.kept.choice = kept_.choice, t.kept.ours = s;
+  t.dirty = true, changed_at_ = millis();
 }
 
 void EggTimer::cancel(const std::string &entity) { tessera::action("timer.cancel", entity); }
 
-void EggTimer::seen() {
-  done_ = failed_ = false;
-  if (kept_.ours) kept_.ours = 0, dirty_ = true, changed_at_ = millis();
+void EggTimer::seen(const std::string &entity) { seen(timer(entity)); }
+void EggTimer::seen(Timer &t) {
+  t.done = t.failed = false;
+  if (t.kept.ours) t.kept.ours = 0, t.dirty = true, changed_at_ = millis();
 }
 
 }  // namespace esphome::egg_timer

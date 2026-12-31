@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+- Egg sizes are described as UK/EU sizes, with their weights in the README.
+- Two Eggs tiles can use different timers without mixing them up.
+- Another timer is no longer mistaken for your eggs.
+- Start no longer covers the yolk choices on short screens.
+- A long tile name ends before the egg.
+- The egg still appears on screens without PSRAM.
+
 ## 0.2.0
 - The tile shows a boiled egg: its yolk and its size are the ones you chose.
 

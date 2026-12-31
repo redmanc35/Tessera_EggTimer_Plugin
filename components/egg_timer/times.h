@@ -11,7 +11,7 @@ struct Choice {
   uint8_t of[ROWS] = {0, 0, 2, 1};  // boiling water, room temperature, large, jammy
 };
 
-// A large egg (UK, 63 to 73 g): soft, jammy, firm, hard.
+// A large egg (UK/EU, 63 to 73 g): soft, jammy, firm, hard.
 constexpr int TIMES[2][2][4] = {
     // from the moment the eggs go into boiling water
     {{300, 360, 450, 540},    // kept at room temperature
