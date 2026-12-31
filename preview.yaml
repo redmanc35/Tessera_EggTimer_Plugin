@@ -7,6 +7,8 @@ tiles:
     name: Eggs
     entity: timer.running
     sizes: [1x1, 2x1]
+  - { tile: eggs, name: Eggs, entity: timer.paused, sizes: [1x1] }
+  - { tile: eggs, name: Eggs, entity: timer.gone, sizes: [1x1, 2x2] }
 states:
   timer.idle:
     state: idle
@@ -14,6 +16,12 @@ states:
   timer.running:
     state: active
     attributes: { friendly_name: Kitchen Custom Timer, duration: "0:06:00", remaining: "0:06:00", finishes_at: "{now+254s}" }
+  timer.paused:
+    state: paused
+    attributes: { friendly_name: Kitchen Custom Timer, duration: "0:06:00", remaining: "0:03:20" }
+  timer.gone:
+    state: unavailable
+    attributes: { friendly_name: Kitchen Custom Timer }
 cards:
   - { card: eggs, entity: timer.idle }
 time_zone: Europe/London
