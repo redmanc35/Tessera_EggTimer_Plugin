@@ -1,13 +1,10 @@
 // The tile (the time and the yolk; a tap opens the card) and the card (four rows of choices, the time and Start; then the countdown).
+#include "egg_picture.h"
 #include "egg_timer.h"
 #include "key.h"
 
 namespace esphome::egg_timer {
 namespace {
-
-using tessera::Font;
-using tessera::Hue;
-namespace ui = tessera::ui;
 
 // Words in the largest of the screen's fonts that they fit in.
 Font fitting(const std::string &words, int width, int height) {
@@ -40,6 +37,7 @@ class Hero {
     word_ = ui::label(parent, Font::HEADLINE);
   }
   int cap() const { return ui::cap_height(face_); }
+  int word_cap(const std::string &t) const { return ui::cap_height(fitting(t, w_, h_)); }
   void time(const std::string &t, int x, int y) {
     ui::show(word_, false), ui::show(digits_, true);
     const bool hours = t.size() > 5;
@@ -76,7 +74,14 @@ class EggTile : public tessera::Tile {
     const int under = ui::put(name_, 0, 0), foot = ui::cap_height(Font::BODY), gap = ui::mm(2);
     line_ = ui::label(c.parent, Font::BODY, theme::MUTED);
     top_ = under + gap, room_ = h_ - foot - gap - top_;
-    hero_.make(c.parent, w_, room_);
+    // The egg: at the right over the whole height, or on a standing tile between the name and the time.
+    const bool standing = h_ * 100 > w_ * 85;
+    int egg = std::min(standing ? room_ * 58 / 100 : h_, ui::mm(60));
+    if (standing) egg = std::min(egg, w_ * 100 / 78);
+    beside_ = standing ? 0 : EggPicture::width_for(egg) + ui::mm(2);
+    egg_.make(c.parent);
+    egg_.lay(w_ - EggPicture::width_for(egg), standing ? top_ : (h_ - egg) / 2, egg);
+    hero_.make(c.parent, w_ - beside_, standing ? room_ - egg - gap : room_);
     paint();
   }
   void on_state(JsonObjectConst data) override {
@@ -95,6 +100,11 @@ class EggTile : public tessera::Tile {
     const Is is = plugin_->is(std::string(entity_.c_str()));
     // The figure and its line are one group, standing on the foot.
     const int y = h_ - ui::cap_height(Font::BODY) - ui::mm(2);
+    // The egg is what this timer is for, so it is not there for another one, nor while there is something to put right.
+    const bool egg = is == Is::REST || is == Is::STARTING || is == Is::DONE || ((is == Is::RUNS || is == Is::PAUSED) && plugin_->ours());
+    if (egg) egg_.set(plugin_->chosen(SIZE), plugin_->chosen(YOLK));
+    egg_.show(egg);
+    const int wide = egg ? w_ - beside_ : w_;
     std::string line = t(WORD[YOLK][plugin_->chosen(YOLK)]);
     hero_.hue(is == Is::RUNS ? Hue::ORANGE : is == Is::DONE ? Hue::GREEN : Hue::INK);
     switch (is) {
@@ -103,13 +113,13 @@ class EggTile : public tessera::Tile {
       case Is::FAILED: line = t("failed"); break;
       case Is::STARTING: line = t("starting"); break;
       case Is::PAUSED: line = t("paused"); break;
-      case Is::DONE: line = first_that_fits({t("cool"), line}, Font::BODY, w_); break;
+      case Is::DONE: line = first_that_fits({t("cool"), line}, Font::BODY, wide); break;
       case Is::RUNS: line = plugin_->ours() ? line : t("other"); break;
       default: line = line + ", " + t(WORD[SIZE][plugin_->chosen(SIZE)]);
     }
-    if (is == Is::DONE) hero_.word(t("done"), 0, y - ui::cap_height(fitting(t("done"), w_, room_)));
+    if (is == Is::DONE) hero_.word(t("done"), 0, y - hero_.word_cap(t("done")));
     else hero_.time(clock_of(is == Is::RUNS || is == Is::PAUSED ? plugin_->left() : plugin_->seconds()), 0, y - hero_.cap());
-    lv_obj_set_size(line_, w_, ui::line_height(Font::BODY));
+    lv_obj_set_size(line_, wide, ui::line_height(Font::BODY));
     lv_label_set_long_mode(line_, LV_LABEL_LONG_MODE_DOTS);
     ui::set_text(line_, line);
     ui::put(line_, 0, h_ - ui::cap_height(Font::BODY));
@@ -117,7 +127,8 @@ class EggTile : public tessera::Tile {
 
   EggTimer *plugin_;
   tessera::Text entity_;
-  int w_ = 0, h_ = 0, index_ = -1, top_ = 0, room_ = 0;
+  int w_ = 0, h_ = 0, index_ = -1, top_ = 0, room_ = 0, beside_ = 0;
+  EggPicture egg_;
   Hero hero_;
   lv_obj_t *name_{}, *line_{};
 };
