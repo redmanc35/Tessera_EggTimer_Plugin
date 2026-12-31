@@ -34,7 +34,7 @@
   },
   "app": {
     "name": "Egg timer",
-    "summary": "Boiled eggs the way you like them: pick the water, the UK size and the yolk, and tap Start.",
+    "summary": "Boiled eggs the way you like them: pick the water, the egg size and the yolk, and tap Start.",
     "tile_name": "Eggs",
     "tile_example": "6:00 Jammy",
     "card_name": "Eggs",

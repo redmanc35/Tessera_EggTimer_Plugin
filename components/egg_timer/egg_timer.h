@@ -1,4 +1,5 @@
 #pragma once
+#include <map>
 #include <string>
 #include "esphome/components/number/number.h"
 #include "esphome/components/smart_display/plugin_api.h"
@@ -10,7 +11,8 @@ namespace esphome::egg_timer {
 
 enum class Is : uint8_t { NO_TIMER, GONE, REST, STARTING, FAILED, RUNS, PAUSED, DONE };
 
-// The one egg timer of the screen. Home Assistant runs it (a timer helper); this keeps what was chosen and what was heard.
+// The egg timers of the screen, one for each timer helper that a tile has. Home Assistant runs them; this keeps what was chosen
+// and what was heard of each.
 class EggTimer : public Component, public tessera::Plugin {
  public:
   void setup() override;
@@ -18,32 +20,47 @@ class EggTimer : public Component, public tessera::Plugin {
   void on_interval(uint32_t now) override;
   void set_adjust(number::Number *n) { adjust_ = n; }
 
-  void read(JsonObjectConst data);
+  void read(const std::string &entity, JsonObjectConst data);
   Is is(const std::string &entity) const;
-  int seconds() const;     // for what is chosen now
-  int left() const;        // while it runs or is paused
-  float share() const;     // of the time still to go, 0 to 1
-  // Not a timer something else started. A helper that is done has its own default length again, hence done_.
-  bool ours() const { return done_ || (kept_.ours && duration_ == kept_.ours); }
-  uint32_t ends() const { return ends_; }
+  int seconds() const;                           // for what is chosen now
+  int left(const std::string &entity) const;     // while it runs or is paused
+  float share(const std::string &entity) const;  // of the time still to go, 0 to 1
+  bool ours(const std::string &entity) const;    // not a timer something else started
+  uint32_t ends(const std::string &entity) const;
   int chosen(int row) const { return kept_.choice.of[row]; }
+  int chosen(const std::string &entity, int row) const;  // for the eggs in the pan, else what is chosen now
 
-  void choose(int row, int which);
+  void choose(const std::string &entity, int row, int which);
   void start(const std::string &entity);
   void cancel(const std::string &entity);
-  void seen();  // Ready, or a failed start, was read
+  void seen(const std::string &entity);  // Ready, or a failed start, was read
 
  private:
   struct Kept {
     Choice choice;
     uint16_t ours = 0;  // the length this plugin started the timer with, 0 when it did not
-  } kept_;
+  };
+  struct Timer {
+    Kept kept;  // what it was started with
+    ESPPreferenceObject saved;
+    bool dirty = false, known = false, gone = false, done = false, failed = false;
+    enum : uint8_t { IDLE, ACTIVE, HELD } run = IDLE;
+    int duration = 0, remaining = 0;
+    uint32_t ends = 0, asked_at = 0;
+    // A helper that is done has its own default length again, hence done.
+    bool ours() const { return done || (kept.ours && duration == kept.ours); }
+  };
+  const Timer *find(const std::string &entity) const;
+  Timer &timer(const std::string &entity);  // made when it is not there yet
+  void seen(Timer &t);
+  static bool load(ESPPreferenceObject &from, Kept &to);
+
+  Kept kept_;  // what is chosen now; its `ours` is not used, and stays so that choices saved by 0.2.0 still load
   ESPPreferenceObject saved_;
+  std::map<std::string, Timer> timers_;
   number::Number *adjust_{};
-  bool dirty_ = false, known_ = false, gone_ = false, done_ = false, failed_ = false;
-  enum : uint8_t { IDLE, ACTIVE, HELD } run_ = IDLE;
-  int duration_ = 0, remaining_ = 0;
-  uint32_t ends_ = 0, asked_at_ = 0, changed_at_ = 0;
+  bool dirty_ = false;
+  uint32_t changed_at_ = 0;
 };
 
 std::string clock_of(int seconds);  // "6:30"

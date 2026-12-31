@@ -2,7 +2,7 @@
 
 ![Egg timer, a Tessera plugin for Home Assistant screens](images/social-preview.png)
 
-Boiled eggs on a Tessera screen. Choose the water, where the eggs were kept, the UK size and the yolk, then tap Start.
+Boiled eggs on a Tessera screen. Choose the water, where the eggs were kept, the egg size and the yolk, then tap Start.
 It starts a timer helper in Home Assistant, so automations that listen to that helper work as they are.
 
 ## The tile
@@ -28,7 +28,18 @@ For a large egg, in minutes:
 | Cold water, room temperature | 3:00 | 4:00 | 5:00 | 7:00 |
 | Cold water, fridge | 3:30 | 4:30 | 5:30 | 7:30 |
 
-Small is 1 minute less, medium 30 seconds less and XL 30 seconds more. With boiling water, start when the eggs go in.
+Sizes are UK/EU sizes. Elsewhere, weigh an egg in its shell and choose by weight:
+
+| Size | Weight | Compared with large |
+|---|---|---|
+| S | under 53 g | 1 minute less |
+| M | 53 to 63 g | 30 seconds less |
+| L | 63 to 73 g | the times above |
+| XL | 73 g and over | 30 seconds more |
+
+US sizes are lighter: a US Large is roughly an M here.
+
+With boiling water, start when the eggs go in.
 With cold water, start when the water boils.
 
 **Egg time adjustment** in the plugin's settings moves every time by up to 2 minutes. To change one time, edit
