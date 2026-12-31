@@ -44,7 +44,7 @@ body:
     id: plugin_version
     attributes:
       label: Egg timer version
-      placeholder: 0.1.0
+      placeholder: 0.2.3
     validations:
       required: true
   - type: input
