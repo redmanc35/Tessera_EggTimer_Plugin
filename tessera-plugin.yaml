@@ -1,0 +1,34 @@
+# Egg timer: choose the water, where the eggs were kept, their UK size and the yolk; it starts a timer helper of Home
+# Assistant for the right time, so automations that listen to that helper work as they are.
+id: egg_timer
+version: 0.1.0
+api: "0.39"
+icon: timer-outline
+maintainer: redmanc35
+license: MIT
+stage: beta
+topics: [time, home]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 20
+
+permissions:
+  home_assistant_actions: [timer.start, timer.cancel]
+
+tiles:
+  - id: eggs
+    name: tile_name
+    icon: timer-outline
+    sizes: { min: 1x1, max: 2x2 }
+    memory: 700
+    domains: [timer]
+    attributes: [duration, remaining, finishes_at]
+    example: tile_example
+    preview: { title: "{name}", value: "{state}" }
+
+cards:
+  - { id: eggs, name: card_name, wide: true }
+
+settings:
+  - { key: egg_time_adjustment, label: set_adjust, hint: set_adjust_hint }

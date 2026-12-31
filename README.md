@@ -1,0 +1,32 @@
+# Egg timer
+
+Boiled eggs on a Tessera screen. Choose the water, where the eggs were kept, the UK size and the yolk, then tap Start.
+It starts a timer helper in Home Assistant, so automations that listen to that helper work as they are.
+
+## Set up
+
+1. Copy this folder to `/config/tessera-plugins/egg_timer/` in Home Assistant.
+2. In Tessera, open Plugins, choose **Egg timer** and add it to the screen. The screen builds once.
+3. In Layout, place the **Eggs** tile and choose a timer helper as its entity, such as `timer.kitchen_custom_timer`.
+
+## Times
+
+For a large egg, in minutes:
+
+| | Soft | Jammy | Firm | Hard |
+|---|---|---|---|---|
+| Boiling water, room temperature | 5:00 | 6:00 | 7:30 | 9:00 |
+| Boiling water, fridge | 6:00 | 7:00 | 8:30 | 10:00 |
+| Cold water, room temperature | 3:00 | 4:00 | 5:00 | 7:00 |
+| Cold water, fridge | 3:30 | 4:30 | 5:30 | 7:30 |
+
+Small is 1 minute less, medium 30 seconds less and XL 30 seconds more. With boiling water, start when the eggs go in.
+With cold water, start when the water boils.
+
+**Egg time adjustment** in the plugin's settings moves every time by up to 2 minutes. To change one time, edit
+`components/egg_timer/times.h` and build again.
+
+## Good to know
+
+- One timer at a time. If the helper is already running for something else, the card says so.
+- The choices are remembered, also after a restart.
