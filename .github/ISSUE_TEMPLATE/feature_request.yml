@@ -1,7 +1,7 @@
 name: Suggest an idea
 description: Something you would like the egg timer to do, or do differently
 title: "[Idea]: "
-labels: ["enhancement"]
+labels: ["Improvement"]
 body:
   - type: textarea
     id: what
