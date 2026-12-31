@@ -210,7 +210,9 @@ class EggCard : public tessera::Card {
     key_w_ = std::max(w_ * 36 / 100, ui::mm(16));
     key_h_ = std::min(ui::mm(12), foot_);
     small_.make(c.parent, w_ - key_w_ - ui::mm(3), foot_ - ui::cap_height(Font::BODY) - ui::mm(2));
-    big_.make(c.parent, w_, (h_ - key_h_) * 45 / 100);
+    // The time to go takes what the words, the bar and the key leave it, so 'Ready at' never lies under the key.
+    const int others = ui::cap_height(Font::BODY_LARGE) + ui::cap_height(Font::BODY) + 4 * ui::mm(3) + ui::mm(2);
+    big_.make(c.parent, w_, std::max(ui::cap_height(Font::BODY_LARGE), std::min((h_ - key_h_) * 45 / 100, h_ - key_h_ - others)));
     line_ = ui::label(c.parent, Font::BODY, theme::MUTED);
     what_ = ui::label(c.parent, Font::BODY_LARGE);
     level_ = ui::level(c.parent, Hue::ORANGE);
@@ -285,7 +287,7 @@ class EggCard : public tessera::Card {
     int under;
     if (is == Is::DONE) {
       big_.word(t("done"), 0, y);
-      under = y + ui::cap_height(fitting(t("done"), w_, (h_ - key_h_) * 45 / 100)) + gap;
+      under = y + big_.word_cap(t("done")) + gap;
       line(t("cool"), 0, under);
     } else {
       big_.time(clock_of(plugin_->left(id)), 0, y);

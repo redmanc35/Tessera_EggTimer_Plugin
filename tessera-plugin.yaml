@@ -1,7 +1,7 @@
 # Egg timer: choose the water, where the eggs were kept, their size (UK/EU) and the yolk; it starts a timer helper of Home
 # Assistant for the right time, so automations that listen to that helper work as they are.
 id: egg_timer
-version: 0.2.1
+version: 0.2.2
 api: "0.39"
 icon: timer-outline
 maintainer: chris
@@ -21,7 +21,7 @@ tiles:
     name: tile_name
     icon: timer-outline
     sizes: { min: 1x1, max: 2x2 }
-    memory: 700
+    memory: 2200
     domains: [timer]
     attributes: [duration, remaining, finishes_at]
     example: tile_example
