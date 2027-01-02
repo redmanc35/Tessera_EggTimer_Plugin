@@ -4,7 +4,7 @@ id: egg_timer
 version: 0.2.3
 api: "0.39"
 icon: timer-outline
-maintainer: chris
+maintainer: redmanc35
 license: MIT
 stage: beta
 topics: [time, home]
