@@ -42,6 +42,10 @@
     "in_timer_hint": "The same timer as on your Eggs tile. The screen follows it whatever page is showing.",
     "set_popup": "Popup when the eggs are ready",
     "set_popup_hint": "Lights this screen and shows your egg, whatever page is showing.",
+    "part_chime": "Chime",
+    "part_chime_hint": "Builds the chime in, for a screen with a speaker. It is silent until you turn it on in the settings.",
+    "set_chime": "Chime when the eggs are ready",
+    "set_chime_hint": "Every 3 seconds for a minute, until you tap. Needs a screen with a speaker and the part Chime.",
     "set_adjust": "Egg time adjustment",
     "set_adjust_hint": "Seconds added to every egg time, or taken off."
   }

@@ -12,6 +12,7 @@ class Plugin {
   virtual ~Plugin() = default;
   virtual void on_interval(uint32_t) {}
   virtual void on_standby(bool) {}
+  virtual void before_update() {}
   void add_tile(const char *, std::function<Tile *()>) {}
   void add_card(const char *, std::function<Card *()>, bool) {}
 };

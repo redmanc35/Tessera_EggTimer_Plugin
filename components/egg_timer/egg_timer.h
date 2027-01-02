@@ -3,6 +3,7 @@
 #include <string>
 #include "esphome/components/number/number.h"
 #include "esphome/components/smart_display/plugin_api.h"
+#include "esphome/components/smart_display/plugin_sound.h"
 #include "esphome/components/switch/switch.h"
 #include "esphome/components/text_sensor/text_sensor.h"
 #include "esphome/core/component.h"
@@ -21,6 +22,14 @@ class EggTimer : public Component, public tessera::Plugin {
   void setup() override;
   float get_setup_priority() const override { return setup_priority::DATA; }
   void on_interval(uint32_t now) override;
+  void before_update() override { hush(); }
+#ifdef USE_SPEAKER
+  void loop() override { sounds_.loop(); }
+  // Only with the part "Chime" (parts/chime.yaml), which a screen with a speaker can have.
+  void set_speaker(speaker::Speaker *s) { sounds_.set_speaker(s); }
+  void set_chime_on(switch_::Switch *s) { chime_on_ = s; }
+  void set_chime(tessera::Sound s) { chime_ = s; }
+#endif
   void on_standby(bool dark) override { dark_ = dark; }
   void set_adjust(number::Number *n) { adjust_ = n; }
   void set_popup(switch_::Switch *s) { popup_ = s; }
@@ -66,6 +75,8 @@ class EggTimer : public Component, public tessera::Plugin {
   void seen(Timer &t);
   void follow(uint32_t now);
   void on_ready(Timer &t);
+  void ring(uint32_t now);
+  void hush();
   static bool load(ESPPreferenceObject &from, Kept &to);
 
   Kept kept_;  // what is chosen now; its `ours` is not used, and stays so that choices saved by 0.2.0 still load
@@ -74,6 +85,13 @@ class EggTimer : public Component, public tessera::Plugin {
   number::Number *adjust_{};
   switch_::Switch *popup_{};
   bool dark_ = false;
+#ifdef USE_SPEAKER
+  tessera::SoundPlayer sounds_;
+  tessera::Sound chime_;
+  switch_::Switch *chime_on_{};
+  int chimes_ = 0;  // still to come
+  uint32_t chimed_at_ = 0;
+#endif
   const char *followed_ = "";  // the timer that is heard whatever page is showing
   text_sensor::TextSensor *state_{}, *transition_{}, *duration_{}, *finishes_{};
   Watch watch_;

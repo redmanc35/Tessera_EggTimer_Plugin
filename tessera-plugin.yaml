@@ -21,6 +21,10 @@ permissions:
 inputs:
   - { id: timer, kind: entity, domains: [timer], label: in_timer, hint: in_timer_hint }
 
+# Only offered on a screen with a speaker.
+parts:
+  - { id: chime, file: parts/chime.yaml, label: part_chime, hint: part_chime_hint, flash_kb: 50, features: [speaker], default: true }
+
 tiles:
   - id: eggs
     name: tile_name
@@ -37,4 +41,5 @@ cards:
 
 settings:
   - { key: eggs_ready_popup, label: set_popup, hint: set_popup_hint }
+  - { key: eggs_ready_chime, label: set_chime, hint: set_chime_hint }
   - { key: egg_time_adjustment, label: set_adjust, hint: set_adjust_hint }

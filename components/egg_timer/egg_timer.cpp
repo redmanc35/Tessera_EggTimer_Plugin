@@ -9,6 +9,11 @@ namespace esphome::egg_timer {
 static constexpr uint32_t ANSWER_MS = 8000;  // how long a start may take before it is called failed
 static const char *const TAG = "egg_timer";
 
+#ifdef USE_SPEAKER
+static constexpr uint32_t CHIME_EVERY_MS = 3000;
+static constexpr int CHIMES = 20;  // a minute of them
+#endif
+
 std::string clock_of(int seconds) {
   char text[16];
   if (seconds >= 3600) snprintf(text, sizeof text, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
@@ -71,10 +76,32 @@ void EggTimer::on_ready(Timer &t) {
   t.done = true, t.failed = false;
   t.ends = tessera::epoch();
   if (popup_ && popup_->state) tessera::show_popup(this, [this]() { return make_popup(this, followed_); });
+#ifdef USE_SPEAKER
+  if (chime_on_ && chime_on_->state) chimes_ = CHIMES, chimed_at_ = millis() - CHIME_EVERY_MS;
+#endif
+}
+
+// The chime, until Ready is tapped away on this screen or a minute is over. At the screen's own volume.
+void EggTimer::ring(uint32_t now) {
+#ifdef USE_SPEAKER
+  if (!chimes_) return;
+  if (!chime_on_->state || is(followed_) != Is::DONE) return hush();
+  // Signed: chimed_at_ may be a millisecond ahead of now.
+  if (int32_t(now - chimed_at_) < int32_t(CHIME_EVERY_MS)) return;
+  sounds_.play(chime_);
+  chimed_at_ = now, --chimes_;
+#endif
+}
+void EggTimer::hush() {
+#ifdef USE_SPEAKER
+  chimes_ = 0;
+  sounds_.stop();
+#endif
 }
 
 void EggTimer::on_interval(uint32_t now) {
   follow(now);
+  ring(now);
   // A row of taps is one write of the flash.
   const bool save = now - changed_at_ > 2000;
   for (auto &[entity, t] : timers_) {

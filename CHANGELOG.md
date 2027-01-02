@@ -4,6 +4,8 @@
 - New: when the eggs are ready the screen lights up and shows a popup, whatever page is showing. It is for eggs started on
   that screen. Turn it off with **Popup when the eggs are ready** in the plugin's settings. If you have the README's alert
   automation, keep one of the two.
+- New, on a screen with a speaker: a chime when the eggs are ready, every 3 seconds for a minute or until you tap. It is off
+  until you turn on **Chime when the eggs are ready**. If you had the plugin already, first tick the part **Chime** and build.
 - "Take them out" replaces "Cool them in cold water", as some people eat their eggs warm.
 - The screen follows your timer whatever page is showing, and tells eggs that are ready from a timer that was cancelled.
 - New: **Timer to follow**, the timer helper the screen reads for this. Tessera asks you to allow that when you update. Until

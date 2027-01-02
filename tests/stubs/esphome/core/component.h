@@ -8,6 +8,7 @@ class Component {
  public:
   virtual ~Component() = default;
   virtual void setup() {}
+  virtual void loop() {}
   virtual float get_setup_priority() const { return 0; }
 };
 inline uint32_t fake_ms = 1000;
