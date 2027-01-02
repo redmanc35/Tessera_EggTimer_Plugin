@@ -16,17 +16,39 @@ The egg on the tile matches your choices: its yolk goes from soft to hard, and i
 1. In Home Assistant, go to Settings, Devices & services, Helpers and create a **Timer**, such as "Egg timer". The
    plugin sets its length each time.
 2. In Tessera, open Plugins and choose **Add with a link**. Paste
-   `https://github.com/redmanc35/Tessera_EggTimer_Plugin` and add it to your screen. The screen builds once.
+   `https://github.com/redmanc35/Tessera_EggTimer_Plugin` and add it to your screen. Choose your timer as the
+   **Timer to follow**. The screen builds once.
 3. In Layout, place the **Eggs** tile and choose your timer as its entity, such as `timer.egg_timer`.
-4. Add an automation to tell you when the eggs are ready (below).
 
 To change the plugin yourself, copy this folder to `/config/tessera-plugins/egg_timer/` instead. A local copy does not
 get updates.
 
 ## Tell me when they are ready
 
-The tile and card show **Ready**, but the plugin makes no sound and sends no notification. For that, add an automation
-in Home Assistant. This one shows a flashing alert on every Tessera screen:
+The screen you started the eggs on lights up and shows a popup, whatever page is showing. Tap it away and the tile goes back
+to rest. If the screen goes dark first, the tile still says **Ready**, for ten minutes at most. To turn the popup off, use
+**Popup when the eggs are ready** in the plugin's settings.
+
+Take the eggs out straight away, as they go on cooking in hot water. To eat them warm, serve them then. To keep or peel
+them, cool them in cold water first.
+
+### A chime
+
+On a screen with a speaker the plugin can chime as well: every 3 seconds for a minute, or until you tap the popup or the card.
+It is off at first, as some screens have the socket for a speaker and no speaker in it. Turn on **Chime when the eggs are
+ready** in the plugin's settings. It plays at the screen's own volume, on the screen you started the eggs on.
+
+**Not yet tried on a real speaker.** If you have a screen with one, please
+[tell us how it went](https://github.com/redmanc35/Tessera_EggTimer_Plugin/issues/10), with the name of your screen.
+
+If that setting is not available, tick the part **Chime** under "When building" and build the screen again. A screen without
+a speaker does not offer the part. The sound is our own, made by `tools/make_chime.py`, under the plugin's licence.
+
+### Your other screens and your phone
+
+The plugin sends no notification. For that, or for an alert on your other screens, add an automation in
+Home Assistant. This one shows a flashing alert on every Tessera screen. Use either this or the popup, or the screen you
+started on shows both:
 
 ```yaml
 alias: Eggs are ready
@@ -39,7 +61,7 @@ actions:
   - event: esp_screens_show_alert
     event_data:
       title: "Eggs are ready"
-      subtitle: "Cool them in cold water"
+      subtitle: "Take them out"
       icon: egg
       color: orange
       timeout: 0
@@ -84,5 +106,8 @@ With cold water, start when the water boils.
 
 ## Good to know
 
+- The screen knows when the eggs are ready whatever page is showing, for the **Timer to follow** and for eggs started on
+  that screen. You choose one such timer for each screen. An Eggs tile with another timer works too, but only notices when
+  it is on the page you see.
 - One timer at a time. If the helper is already running for something else, the card says so.
 - The choices are remembered, also after a restart.

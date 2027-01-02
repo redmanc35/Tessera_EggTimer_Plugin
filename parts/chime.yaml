@@ -1,0 +1,13 @@
+# The chime, on a screen with a speaker. Off until somebody turns it on: a board can have a speaker's socket and no speaker in it.
+switch:
+  - platform: template
+    id: egg_timer_chime
+    name: "Eggs ready chime"
+    icon: mdi:bell-ring-outline
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+
+egg_timer:
+  speaker: ts_speaker
+  chime_on: egg_timer_chime

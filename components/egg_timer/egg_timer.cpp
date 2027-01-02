@@ -2,21 +2,23 @@
 #include "egg_timer.h"
 #include <cstdio>
 #include <cstring>
+#include "esphome/core/log.h"
 
 namespace esphome::egg_timer {
 
 static constexpr uint32_t ANSWER_MS = 8000;  // how long a start may take before it is called failed
-static constexpr uint32_t READY_S = 600;     // how long Ready stays when nobody taps it away
+static const char *const TAG = "egg_timer";
+
+#ifdef USE_SPEAKER
+static constexpr uint32_t CHIME_EVERY_MS = 3000;
+static constexpr int CHIMES = 20;  // a minute of them
+#endif
 
 std::string clock_of(int seconds) {
   char text[16];
   if (seconds >= 3600) snprintf(text, sizeof text, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
   else snprintf(text, sizeof text, "%d:%02d", seconds / 60, seconds % 60);
   return text;
-}
-static int seconds_in(const char *text) {  // "0:06:00"
-  int h = 0, m = 0, s = 0;
-  return sscanf(text, "%d:%d:%d", &h, &m, &s) == 3 ? h * 3600 + m * 60 + s : 0;
 }
 
 void EggTimer::setup() {
@@ -50,7 +52,56 @@ EggTimer::Timer &EggTimer::timer(const std::string &entity) {
   return t;
 }
 
+// The chosen timer, whatever page is on the glass. The tile reads its own timer as well, and both fill the same Timer.
+void EggTimer::follow(uint32_t now) {
+  if (!state_ || !transition_ || !duration_ || !finishes_ || !state_->has_state()) return;
+  Timer &t = timer(followed_);
+  const News news = watch_.feed({state_->state, transition_->state, duration_->state, finishes_->state}, t.kept.ours, now, tessera::epoch());
+  if (news == News::NONE) return;
+  if (news == News::RUNS) {
+    t.known = true, t.gone = t.done = t.failed = false;
+    t.run = Timer::ACTIVE, t.asked_at = 0;
+    t.duration = seconds_in(duration_->state.c_str()), t.ends = watch_.ends();
+  } else {
+    if (t.asked_at) return;  // started again in the meantime
+    t.run = Timer::IDLE;
+    news == News::READY ? on_ready(t) : seen(t);
+  }
+  tessera::refresh();
+}
+
+// These eggs are ready: once for each boil this screen started. What calls people to the screen belongs here.
+void EggTimer::on_ready(Timer &t) {
+  ESP_LOGI(TAG, "The eggs are ready");
+  t.done = true, t.failed = false;
+  t.ends = tessera::epoch();
+  if (popup_ && popup_->state) tessera::show_popup(this, [this]() { return make_popup(this, followed_); });
+#ifdef USE_SPEAKER
+  if (chime_on_ && chime_on_->state) chimes_ = CHIMES, chimed_at_ = millis() - CHIME_EVERY_MS;
+#endif
+}
+
+// The chime, until Ready is tapped away on this screen or a minute is over. At the screen's own volume.
+void EggTimer::ring(uint32_t now) {
+#ifdef USE_SPEAKER
+  if (!chimes_) return;
+  if (!chime_on_->state || is(followed_) != Is::DONE) return hush();
+  // Signed: chimed_at_ may be a millisecond ahead of now.
+  if (int32_t(now - chimed_at_) < int32_t(CHIME_EVERY_MS)) return;
+  sounds_.play(chime_);
+  chimed_at_ = now, --chimes_;
+#endif
+}
+void EggTimer::hush() {
+#ifdef USE_SPEAKER
+  chimes_ = 0;
+  sounds_.stop();
+#endif
+}
+
 void EggTimer::on_interval(uint32_t now) {
+  follow(now);
+  ring(now);
   // A row of taps is one write of the flash.
   const bool save = now - changed_at_ > 2000;
   for (auto &[entity, t] : timers_) {
@@ -155,6 +206,11 @@ void EggTimer::start(const std::string &entity) {
 void EggTimer::cancel(const std::string &entity) { tessera::action("timer.cancel", entity); }
 
 void EggTimer::seen(const std::string &entity) { seen(timer(entity)); }
+// By its close key or a tap beside it: seen. By the screen going dark (on_standby comes first): nobody was there, so the tile
+// still says Ready.
+void EggTimer::dismissed(const std::string &entity) {
+  if (!dark_) seen(entity);
+}
 void EggTimer::seen(Timer &t) {
   t.done = t.failed = false;
   if (t.kept.ours) t.kept.ours = 0, t.dirty = true, changed_at_ = millis();

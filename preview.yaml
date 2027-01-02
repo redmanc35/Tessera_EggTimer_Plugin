@@ -10,6 +10,10 @@ tiles:
   - { tile: eggs, name: Eggs, entity: timer.paused, sizes: [1x1] }
   - { tile: eggs, name: Eggs, entity: timer.gone, sizes: [1x1, 2x2] }
 states:
+  # The timer the screen follows by itself (the default of the input).
+  timer.egg_timer:
+    state: active
+    attributes: { friendly_name: Egg timer, duration: "0:06:00", remaining: "0:06:00", finishes_at: "{now+254s}", last_transition: started }
   timer.idle:
     state: idle
     attributes: { friendly_name: Kitchen Custom Timer, duration: "0:05:00" }
