@@ -12,7 +12,8 @@ The screen should call you when the eggs are ready, also when another page is sh
   close key all clear Ready on that screen. It closes when Ready is cleared elsewhere on the screen or a new timer starts.
 - **Chime (#10).** A short, soft bell we generate ourselves, every 3 seconds for at most 1 minute, until Ready is cleared.
   At the screen's own volume. An optional part, offered only on a screen with a speaker.
-- A switch for each of the popup and the chime, both on by default.
+- A switch for each of the popup and the chime. The popup is on by default. The chime is off (the owner, 2027-01-02): a board
+  can have a speaker's socket and no speaker in it.
 - "Take them out" replaces "Cool them in cold water" on the tile, the card and in the README's example alert: some people
   eat the eggs warm. The README says to cool eggs you keep or peel, and to serve warm ones straight away.
 
