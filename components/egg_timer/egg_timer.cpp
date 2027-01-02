@@ -70,6 +70,7 @@ void EggTimer::on_ready(Timer &t) {
   ESP_LOGI(TAG, "The eggs are ready");
   t.done = true, t.failed = false;
   t.ends = tessera::epoch();
+  if (popup_ && popup_->state) tessera::show_popup(this, [this]() { return make_popup(this, followed_); });
 }
 
 void EggTimer::on_interval(uint32_t now) {
@@ -178,6 +179,11 @@ void EggTimer::start(const std::string &entity) {
 void EggTimer::cancel(const std::string &entity) { tessera::action("timer.cancel", entity); }
 
 void EggTimer::seen(const std::string &entity) { seen(timer(entity)); }
+// By its close key or a tap beside it: seen. By the screen going dark (on_standby comes first): nobody was there, so the tile
+// still says Ready.
+void EggTimer::dismissed(const std::string &entity) {
+  if (!dark_) seen(entity);
+}
 void EggTimer::seen(Timer &t) {
   t.done = t.failed = false;
   if (t.kept.ours) t.kept.ours = 0, t.dirty = true, changed_at_ = millis();

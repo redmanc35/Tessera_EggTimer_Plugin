@@ -23,7 +23,7 @@
     "starting": "Starting",
     "cancel": "Cancel",
     "done": "Ready",
-    "cool": "Cool them in cold water",
+    "take_out": "Take them out",
     "ok": "Done",
     "ready_at": "Ready at {time}",
     "other": "Another timer is running",
@@ -40,6 +40,8 @@
     "card_name": "Eggs",
     "in_timer": "Timer to follow",
     "in_timer_hint": "The same timer as on your Eggs tile. The screen follows it whatever page is showing.",
+    "set_popup": "Popup when the eggs are ready",
+    "set_popup_hint": "Lights this screen and shows your egg, whatever page is showing.",
     "set_adjust": "Egg time adjustment",
     "set_adjust_hint": "Seconds added to every egg time, or taken off."
   }

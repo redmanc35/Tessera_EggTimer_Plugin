@@ -36,4 +36,5 @@ cards:
   - { id: eggs, name: card_name, wide: true }
 
 settings:
+  - { key: eggs_ready_popup, label: set_popup, hint: set_popup_hint }
   - { key: egg_time_adjustment, label: set_adjust, hint: set_adjust_hint }

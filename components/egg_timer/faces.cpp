@@ -1,4 +1,5 @@
-// The tile (the time and the yolk; a tap opens the card) and the card (four rows of choices, the time and Start; then the countdown).
+// The tile (the time and the yolk; a tap opens the card), the card (four rows of choices, the time and Start; then the countdown)
+// and the popup when the eggs are ready.
 #include "egg_picture.h"
 #include "egg_timer.h"
 #include "key.h"
@@ -149,7 +150,7 @@ class EggTile : public tessera::Tile {
       hero_.words(words, 0, h_ - hero_.height(words));
     } else if (is == Is::DONE) {
       hero_.words(t("done"), 0, foot_ - hero_.height(t("done")));
-      line = first_that_fits({t("cool"), yolk}, Font::BODY, wide);
+      line = first_that_fits({t("take_out"), yolk}, Font::BODY, wide);
     } else {
       const std::string time = clock_of(busy ? plugin_->left(id) : plugin_->seconds());
       hero_.time(time, 0, foot_ - hero_.cap(time));
@@ -339,7 +340,7 @@ class EggCard : public tessera::Card {
       egg_.set(plugin_->chosen(id, SIZE), plugin_->chosen(id, YOLK));
       big_.words(t("done"), 0, y);
       under = y + big_.height(t("done")) + gap;
-      line(t("cool"), 0, under);
+      line(t("take_out"), 0, under);
     } else {
       const std::string time = clock_of(plugin_->left(id));
       big_.time(time, 0, y);
@@ -365,8 +366,60 @@ class EggCard : public tessera::Card {
   Key key_;
 };
 
+// The eggs are ready: what to do, the egg, and one key. Any tap on it is that key. It goes by itself when Ready is over: tapped away
+// on the card, a new boil, or ten minutes.
+class EggPopup : public tessera::Popup {
+ public:
+  EggPopup(EggTimer *plugin, const std::string &entity) : plugin_(plugin), entity_(entity.c_str()) {}
+
+  void open(const tessera::PopupContext &c) override {
+    const std::string done = plugin_->text("done"), what = plugin_->text("take_out"), id = entity_.c_str();
+    const int gap = ui::mm(3), key = std::max(ui::mm(9), ui::line_height(Font::BODY_LARGE) + ui::mm(2));
+    // The egg under the close key, the words beside it.
+    const int egg = std::min({c.height - c.key - key - 2 * gap, ui::mm(30), c.width * 40 / 78}), wide = EggPicture::width_for(egg);
+    const int top = c.key + gap / 2, room = c.width - wide - gap;
+    title_ = ui::label(c.parent, Font::HEADLINE);
+    what_ = ui::label(c.parent, ui::text_width(what, Font::BODY_LARGE) <= room ? Font::BODY_LARGE : Font::BODY, theme::MUTED);
+    ui::set_text(title_, done);
+    ui::set_text(what_, what);
+    ui::put(title_, 0, (c.key - ui::cap_height(Font::HEADLINE)) / 2, c.width - c.corner);
+    ui::put(what_, 0, top + gap / 2, room);
+    egg_.make(c.parent);
+    egg_.lay(c.width - wide, top, egg);
+    egg_.set(plugin_->chosen(id, SIZE), plugin_->chosen(id, YOLK));
+    key_.make(c.parent);
+    key_.place(0, top + egg + gap, c.width, key, plugin_->text("ok"));
+    on_theme();
+  }
+  void on_interval(uint32_t) override {
+    if (plugin_->is(std::string(entity_.c_str())) != Is::DONE) tessera::close_popup(plugin_);
+  }
+  void on_theme() override {
+    ui::set_color(title_, Hue::GREEN);
+    key_.fill(theme::ACCENT);
+    egg_.again();
+  }
+  void on_tap() override {
+    plugin_->seen(std::string(entity_.c_str()));
+    tessera::refresh();
+    tessera::close_popup(plugin_);
+  }
+  void on_dismiss() override {
+    plugin_->dismissed(std::string(entity_.c_str()));
+    tessera::refresh();
+  }
+
+ private:
+  EggTimer *plugin_;
+  tessera::Text entity_;
+  EggPicture egg_;
+  Key key_;
+  lv_obj_t *title_{}, *what_{};
+};
+
 }  // namespace
 
+tessera::Popup *make_popup(EggTimer *plugin, const std::string &entity) { return new EggPopup(plugin, entity); }
 tessera::Tile *make_tile(EggTimer *plugin) { return new EggTile(plugin); }
 tessera::Card *make_card(EggTimer *plugin) { return new EggCard(plugin); }
 

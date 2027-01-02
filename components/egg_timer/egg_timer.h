@@ -3,6 +3,7 @@
 #include <string>
 #include "esphome/components/number/number.h"
 #include "esphome/components/smart_display/plugin_api.h"
+#include "esphome/components/switch/switch.h"
 #include "esphome/components/text_sensor/text_sensor.h"
 #include "esphome/core/component.h"
 #include "esphome/core/preferences.h"
@@ -20,7 +21,9 @@ class EggTimer : public Component, public tessera::Plugin {
   void setup() override;
   float get_setup_priority() const override { return setup_priority::DATA; }
   void on_interval(uint32_t now) override;
+  void on_standby(bool dark) override { dark_ = dark; }
   void set_adjust(number::Number *n) { adjust_ = n; }
+  void set_popup(switch_::Switch *s) { popup_ = s; }
   void set_followed(const char *entity) { followed_ = entity; }
   void set_state(text_sensor::TextSensor *s) { state_ = s; }
   void set_transition(text_sensor::TextSensor *s) { transition_ = s; }
@@ -41,6 +44,7 @@ class EggTimer : public Component, public tessera::Plugin {
   void start(const std::string &entity);
   void cancel(const std::string &entity);
   void seen(const std::string &entity);  // Ready, or a failed start, was read
+  void dismissed(const std::string &entity);  // the popup went by itself
 
  private:
   struct Kept {
@@ -68,6 +72,8 @@ class EggTimer : public Component, public tessera::Plugin {
   ESPPreferenceObject saved_;
   std::map<std::string, Timer> timers_;
   number::Number *adjust_{};
+  switch_::Switch *popup_{};
+  bool dark_ = false;
   const char *followed_ = "";  // the timer that is heard whatever page is showing
   text_sensor::TextSensor *state_{}, *transition_{}, *duration_{}, *finishes_{};
   Watch watch_;
@@ -78,5 +84,6 @@ class EggTimer : public Component, public tessera::Plugin {
 std::string clock_of(int seconds);  // "6:30"
 tessera::Tile *make_tile(EggTimer *plugin);
 tessera::Card *make_card(EggTimer *plugin);
+tessera::Popup *make_popup(EggTimer *plugin, const std::string &entity);
 
 }  // namespace esphome::egg_timer
