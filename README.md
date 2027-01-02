@@ -38,6 +38,9 @@ On a screen with a speaker the plugin can chime as well: every 3 seconds for a m
 It is off at first, as some screens have the socket for a speaker and no speaker in it. Turn on **Chime when the eggs are
 ready** in the plugin's settings. It plays at the screen's own volume, on the screen you started the eggs on.
 
+**Not yet tried on a real speaker.** If you have a screen with one, please
+[tell us how it went](https://github.com/redmanc35/Tessera_EggTimer_Plugin/issues/10), with the name of your screen.
+
 If that setting is not available, tick the part **Chime** under "When building" and build the screen again. A screen without
 a speaker does not offer the part. The sound is our own, made by `tools/make_chime.py`, under the plugin's licence.
 
