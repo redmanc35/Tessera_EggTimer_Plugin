@@ -2,7 +2,7 @@
 defaults:
   TIMER: timer.egg_timer
 
-# One setting: seconds added to (or taken off) every egg time, for your own hob, pan and taste.
+# Seconds added to (or taken off) every egg time, for your own hob, pan and taste.
 number:
   - platform: template
     id: egg_timer_adjust
@@ -15,6 +15,16 @@ number:
     initial_value: 0
     restore_value: true
     unit_of_measurement: s
+    entity_category: config
+
+# Whether the screen lights and shows a popup when the eggs are ready.
+switch:
+  - platform: template
+    id: egg_timer_popup
+    name: "Eggs ready popup"
+    icon: mdi:egg-outline
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
     entity_category: config
 
 # That timer straight from Home Assistant, whatever page is on the glass.
@@ -41,6 +51,7 @@ text_sensor:
 
 egg_timer:
   adjust: egg_timer_adjust
+  popup: egg_timer_popup
   timer: ${TIMER}
   state: egg_timer_state
   transition: egg_timer_transition

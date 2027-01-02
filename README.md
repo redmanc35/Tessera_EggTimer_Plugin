@@ -19,15 +19,22 @@ The egg on the tile matches your choices: its yolk goes from soft to hard, and i
    `https://github.com/redmanc35/Tessera_EggTimer_Plugin` and add it to your screen. Choose your timer as the
    **Timer to follow**. The screen builds once.
 3. In Layout, place the **Eggs** tile and choose your timer as its entity, such as `timer.egg_timer`.
-4. Add an automation to tell you when the eggs are ready (below).
 
 To change the plugin yourself, copy this folder to `/config/tessera-plugins/egg_timer/` instead. A local copy does not
 get updates.
 
 ## Tell me when they are ready
 
-The tile and card show **Ready**, but the plugin makes no sound and sends no notification. For that, add an automation
-in Home Assistant. This one shows a flashing alert on every Tessera screen:
+The screen you started the eggs on lights up and shows a popup, whatever page is showing. Tap it away and the tile goes back
+to rest. If the screen goes dark first, the tile still says **Ready**, for ten minutes at most. To turn the popup off, use
+**Popup when the eggs are ready** in the plugin's settings.
+
+Take the eggs out straight away, as they go on cooking in hot water. To eat them warm, serve them then. To keep or peel
+them, cool them in cold water first.
+
+The plugin makes no sound and sends no notification. For that, or for an alert on your other screens, add an automation in
+Home Assistant. This one shows a flashing alert on every Tessera screen. Use either this or the popup, or the screen you
+started on shows both:
 
 ```yaml
 alias: Eggs are ready
@@ -40,7 +47,7 @@ actions:
   - event: esp_screens_show_alert
     event_data:
       title: "Eggs are ready"
-      subtitle: "Cool them in cold water"
+      subtitle: "Take them out"
       icon: egg
       color: orange
       timeout: 0

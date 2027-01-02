@@ -9,6 +9,7 @@ using namespace esphome::egg_timer;
 namespace esphome::egg_timer {
 tessera::Tile *make_tile(EggTimer *) { return nullptr; }
 tessera::Card *make_card(EggTimer *) { return nullptr; }
+tessera::Popup *make_popup(EggTimer *, const std::string &) { return nullptr; }
 }
 
 static int failed = 0;
@@ -18,8 +19,10 @@ static const std::string ID = "timer.egg_timer";
 struct Screen {
   EggTimer plugin;
   text_sensor::TextSensor state, transition, duration, finishes;
+  switch_::Switch popup;
   Screen() {
-    fake_logged = 0;
+    fake_logged = tessera::fake_popups = 0;
+    plugin.set_popup(&popup);
     plugin.set_followed(ID.c_str());
     plugin.set_state(&state), plugin.set_transition(&transition), plugin.set_duration(&duration), plugin.set_finishes(&finishes);
     plugin.setup();
@@ -61,6 +64,14 @@ int main() {
   { { Screen s; s.boil(); s.wait(60); }
     { Screen s; s.active("0:06:00", 300); s.wait(300); s.idle("finished"); s.wait(5); CHECK(s.told() == 1); }
     Screen s; s.idle("finished"); s.wait(5); CHECK(s.told() == 0); }
+  // The popup: once, not after a cancel, not with its switch off; Ready is there all the same.
+  { Screen s; s.boil(); s.wait(360); CHECK(tessera::fake_popups == 0); s.idle("finished"); s.wait(60); CHECK(tessera::fake_popups == 1);
+    s.plugin.dismissed(ID); CHECK(s.is() == Is::REST);
+    s.boil(); s.wait(60); s.idle("cancelled"); s.wait(5); CHECK(tessera::fake_popups == 1); }
+  { Screen s; s.popup.state = false; s.boil(); s.wait(360); s.idle("finished"); s.wait(5); CHECK(tessera::fake_popups == 0 && s.is() == Is::DONE); }
+  // The screen going dark takes the popup away, and nobody saw it: still Ready. Awake again, a tap counts.
+  { Screen s; s.boil(); s.wait(360); s.idle("finished"); s.wait(5); s.plugin.on_standby(true); s.plugin.dismissed(ID); CHECK(s.is() == Is::DONE);
+    s.plugin.on_standby(false); s.plugin.dismissed(ID); CHECK(s.is() == Is::REST); }
   // No such timer: nothing happens, and Start fails as before.
   { fake_flash.clear(); Screen s; s.wait(5); s.plugin.start(ID); s.wait(10); CHECK(s.told() == 0); CHECK(s.is() == Is::GONE); }
   printf(failed ? "%d failed\n" : "ok\n", failed);
