@@ -3,9 +3,11 @@
 #include <string>
 #include "esphome/components/number/number.h"
 #include "esphome/components/smart_display/plugin_api.h"
+#include "esphome/components/text_sensor/text_sensor.h"
 #include "esphome/core/component.h"
 #include "esphome/core/preferences.h"
 #include "times.h"
+#include "watch.h"
 
 namespace esphome::egg_timer {
 
@@ -19,6 +21,11 @@ class EggTimer : public Component, public tessera::Plugin {
   float get_setup_priority() const override { return setup_priority::DATA; }
   void on_interval(uint32_t now) override;
   void set_adjust(number::Number *n) { adjust_ = n; }
+  void set_followed(const char *entity) { followed_ = entity; }
+  void set_state(text_sensor::TextSensor *s) { state_ = s; }
+  void set_transition(text_sensor::TextSensor *s) { transition_ = s; }
+  void set_duration(text_sensor::TextSensor *s) { duration_ = s; }
+  void set_finishes(text_sensor::TextSensor *s) { finishes_ = s; }
 
   void read(const std::string &entity, JsonObjectConst data);
   Is is(const std::string &entity) const;
@@ -53,12 +60,17 @@ class EggTimer : public Component, public tessera::Plugin {
   const Timer *find(const std::string &entity) const;
   Timer &timer(const std::string &entity);  // made when it is not there yet
   void seen(Timer &t);
+  void follow(uint32_t now);
+  void on_ready(Timer &t);
   static bool load(ESPPreferenceObject &from, Kept &to);
 
   Kept kept_;  // what is chosen now; its `ours` is not used, and stays so that choices saved by 0.2.0 still load
   ESPPreferenceObject saved_;
   std::map<std::string, Timer> timers_;
   number::Number *adjust_{};
+  const char *followed_ = "";  // the timer that is heard whatever page is showing
+  text_sensor::TextSensor *state_{}, *transition_{}, *duration_{}, *finishes_{};
+  Watch watch_;
   bool dirty_ = false;
   uint32_t changed_at_ = 0;
 };

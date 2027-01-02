@@ -16,7 +16,8 @@ The egg on the tile matches your choices: its yolk goes from soft to hard, and i
 1. In Home Assistant, go to Settings, Devices & services, Helpers and create a **Timer**, such as "Egg timer". The
    plugin sets its length each time.
 2. In Tessera, open Plugins and choose **Add with a link**. Paste
-   `https://github.com/redmanc35/Tessera_EggTimer_Plugin` and add it to your screen. The screen builds once.
+   `https://github.com/redmanc35/Tessera_EggTimer_Plugin` and add it to your screen. Choose your timer as the
+   **Timer to follow**. The screen builds once.
 3. In Layout, place the **Eggs** tile and choose your timer as its entity, such as `timer.egg_timer`.
 4. Add an automation to tell you when the eggs are ready (below).
 
@@ -84,5 +85,8 @@ With cold water, start when the water boils.
 
 ## Good to know
 
+- The screen knows when the eggs are ready whatever page is showing, for the **Timer to follow** and for eggs started on
+  that screen. You choose one such timer for each screen. An Eggs tile with another timer works too, but only notices when
+  it is on the page you see.
 - One timer at a time. If the helper is already running for something else, the card says so.
 - The choices are remembered, also after a restart.

@@ -27,20 +27,20 @@ second, so their order does not matter, and says what happened. `EggTimer` puts 
 **Produces:** `int seconds_in(const char *)`, `uint32_t moment_of(const char *)`, `struct Heard {std::string state,
 transition, duration, finishes;}`, `enum class News {NONE, RUNS, READY, STOPPED}`,
 `News Watch::feed(const Heard &, int ours, uint32_t now_ms, uint32_t epoch)`, `constexpr uint32_t READY_S = 600`.
-- [ ] Write the tests: each rule above, a cancel, another timer, a pause, and an old `finished` at start-up.
-- [ ] See them fail, write `watch.h`, see them pass:
+- [x] Write the tests: each rule above, a cancel, another timer, a pause, and an old `finished` at start-up.
+- [x] See them fail, write `watch.h`, see them pass:
       `c++ -std=c++17 -Wall -Wextra -Icomponents/egg_timer tests/test_watch.cpp -o <tmp>/t && <tmp>/t`
-- [ ] Commit.
+- [x] Commit.
 
 ### Task 2: the plugin follows
 **Files:** modify `egg_timer.h`, `egg_timer.cpp`, `__init__.py`, `plugin.yaml`, `tessera-plugin.yaml`, `translations/en.json`.
 **Consumes:** Task 1. **Produces:** `EggTimer::on_ready(Timer &)`, the one place #9, #10 and v0.5.0 build on.
-- [ ] RUNS sets the timer running and ends the wait of Start; READY makes it Ready from now; STOPPED puts it at rest.
+- [x] RUNS sets the timer running and ends the wait of Start; READY makes it Ready from now; STOPPED puts it at rest.
       READY and STOPPED do nothing while a new start waits for its answer.
-- [ ] `check.py` says ok. Commit.
+- [x] `check.py` says ok. Commit.
 
 ### Task 3: words, and proof
 **Files:** modify `README.md`, `CHANGELOG.md`.
-- [ ] README: choose the timer when adding, one per screen. Changelog 0.3.0, with the line of #6.
-- [ ] `check.py` and `preview.py . --strict` pass. Commit, push, open the pull request.
+- [x] README: choose the timer when adding, one per screen. Changelog 0.3.0, with the line of #6.
+- [x] `check.py` and `preview.py . --strict` pass. Commit, push, open the pull request.
 - [ ] Leave the tests on a real screen to the owner, listed in the pull request.

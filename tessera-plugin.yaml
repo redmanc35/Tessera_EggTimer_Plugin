@@ -1,7 +1,7 @@
 # Egg timer: choose the water, where the eggs were kept, their size (UK/EU) and the yolk; it starts a timer helper of Home
 # Assistant for the right time, so automations that listen to that helper work as they are.
 id: egg_timer
-version: 0.2.3
+version: 0.3.0
 api: "0.39"
 icon: timer-outline
 maintainer: redmanc35
@@ -14,7 +14,12 @@ boards: any
 flash_kb: 30
 
 permissions:
+  read_entities: ["{timer}"]
   home_assistant_actions: [timer.start, timer.cancel]
+
+# The timer the screen follows whatever page is showing. A tile still chooses its own, as before.
+inputs:
+  - { id: timer, kind: entity, domains: [timer], label: in_timer, hint: in_timer_hint }
 
 tiles:
   - id: eggs

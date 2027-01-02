@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+- The screen follows your timer whatever page is showing, and tells eggs that are ready from a timer that was cancelled.
+- New: **Timer to follow**, the timer helper the screen reads for this. Tessera asks you to allow that when you update. Until
+  you choose one it is `timer.egg_timer`; choose yours if it has another name. Your Eggs tiles keep the timers they have.
+- The maker is now shown by their GitHub name, redmanc35.
+
 ## 0.2.3
 - The time is larger on most tiles, and on a large tile it fills the room beside the egg.
 - While the eggs cook, the tile says when they are ready, such as "Ready at 17:41", where it fits.
